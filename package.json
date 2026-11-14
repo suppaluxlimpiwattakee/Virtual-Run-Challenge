@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed": "cross-env NODE_OPTIONS=--use-system-ca NODE_EXTRA_CA_CERTS=./certs/norton-ca.pem tsx scripts/seed.ts"
+    "seed": "cross-env NODE_OPTIONS=--use-system-ca NODE_EXTRA_CA_CERTS=./certs/norton-ca.pem tsx scripts/seed.ts",
+    "make-admin": "cross-env NODE_OPTIONS=--use-system-ca tsx scripts/make-admin.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.112.2",
