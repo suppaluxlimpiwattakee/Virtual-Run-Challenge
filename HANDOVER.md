@@ -50,14 +50,13 @@ file is where to look.
 
 ## Database setup
 
-Run these in the Supabase SQL editor, in order:
+Paste `supabase/setup-all.sql` into the Supabase SQL editor and press Run. That
+single file builds the whole database and is safe to run more than once.
 
-1. `supabase/schema.sql` creates the tables, row level security policies and
-   leaderboard functions.
-2. `supabase/migration-v2.sql` adds demographics, access codes, scheduled point
-   events, weekly ticket goals and email reminder columns.
-
-Both files are safe to run more than once.
+It is simply `schema.sql` (tables, row level security, leaderboard functions)
+followed by `migration-v2.sql` (demographics, access codes, scheduled point
+events, weekly ticket goals, email reminders). Those two files are kept for
+reference, but `setup-all.sql` is the one to run.
 
 Then create a Storage bucket named `bp-photos` with the public setting OFF.
 
