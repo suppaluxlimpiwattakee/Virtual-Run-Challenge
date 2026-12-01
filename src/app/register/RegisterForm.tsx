@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { SignOutButton } from '@/components/SignOutButton';
 import {
   EDUCATION_OPTIONS,
   ETHNICITY_OPTIONS,
@@ -236,6 +237,14 @@ export default function RegisterForm({
           className="w-full rounded-full bg-brand py-4 text-lg font-bold text-white shadow-lg transition active:scale-95 disabled:opacity-60">
           {saving ? 'Joining…' : 'Join the challenge 🚀'}
         </button>
+
+        <p className="pb-4 text-center text-xs text-foreground/50">
+          Signed in with the wrong account?{' '}
+          <SignOutButton
+            label="Sign out"
+            className="font-semibold underline hover:text-foreground disabled:opacity-50"
+          />
+        </p>
       </form>
     </main>
   );

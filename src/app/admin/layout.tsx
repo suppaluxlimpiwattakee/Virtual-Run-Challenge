@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getUserAndProfile } from '@/lib/auth';
+import { SignOutButton } from '@/components/SignOutButton';
 
 // Admin pages read live data per request — never pre-render at build time.
 export const dynamic = 'force-dynamic';
@@ -28,9 +29,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <h1 className="text-xl font-extrabold">
           🛠️ Admin <span className="text-foreground/40">· Virtual Run Challenge</span>
         </h1>
-        <Link href="/dashboard" className="text-sm font-semibold text-accent underline">
-          ← Back to app
-        </Link>
+        <div className="flex items-center gap-4">
+          <Link href="/dashboard" className="text-sm font-semibold text-accent underline">
+            ← Back to app
+          </Link>
+          <SignOutButton
+            label="Sign out"
+            className="text-sm font-semibold text-foreground/50 underline hover:text-foreground disabled:opacity-50"
+          />
+        </div>
       </header>
       <nav className="mt-4 flex flex-wrap gap-2">
         {tabs.map((t) => (

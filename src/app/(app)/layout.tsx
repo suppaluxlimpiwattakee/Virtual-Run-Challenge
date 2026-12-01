@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getUserAndProfile } from '@/lib/auth';
 import { BottomNav } from '@/components/BottomNav';
+import { SignOutButton } from '@/components/SignOutButton';
 
 // Participant pages are per-user and live — never pre-render at build time.
 export const dynamic = 'force-dynamic';
@@ -26,6 +27,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
             {profile.nickname}
           </span>
+          <SignOutButton
+            label="Sign out"
+            className="text-xs font-semibold text-foreground/50 underline underline-offset-2 hover:text-foreground disabled:opacity-50"
+          />
         </div>
       </header>
       <div className="flex-1 pb-24">{children}</div>

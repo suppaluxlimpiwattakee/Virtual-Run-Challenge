@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ConsentDocument } from '@/components/ConsentDocument';
+import { SignOutButton } from '@/components/SignOutButton';
 
 export default function ConsentPage() {
   const router = useRouter();
@@ -79,6 +80,13 @@ export default function ConsentPage() {
         <p className="mt-3 text-center text-xs text-foreground/50">
           Your decision and the date are recorded. If you do not wish to take part, simply close
           this page.
+        </p>
+        <p className="mt-4 text-center text-xs text-foreground/50">
+          Signed in with the wrong account?{' '}
+          <SignOutButton
+            label="Sign out"
+            className="font-semibold underline hover:text-foreground disabled:opacity-50"
+          />
         </p>
       </div>
     </main>
