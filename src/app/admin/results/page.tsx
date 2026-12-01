@@ -1,13 +1,11 @@
-import { redirect } from 'next/navigation';
-import { getUserAndProfile } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { assertAdminPage } from '@/lib/admin';
 import type { LeaderboardRow } from '@/lib/types';
 
 const TOP_N = 10;
 
 export default async function ResultsPage() {
-  const { profile } = await getUserAndProfile();
-  if (!profile?.is_admin) redirect('/dashboard');
+  await assertAdminPage();
   const admin = createAdminClient();
 
   const [lbRes, improverRes, drawsRes, profilesRes] = await Promise.all([

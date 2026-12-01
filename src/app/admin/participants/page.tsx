@@ -1,14 +1,12 @@
-import { redirect } from 'next/navigation';
-import { getUserAndProfile } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { assertAdminPage } from '@/lib/admin';
 
 export default async function ParticipantsPage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
-  const { profile } = await getUserAndProfile();
-  if (!profile?.is_admin) redirect('/dashboard');
+  await assertAdminPage();
   const { q } = await searchParams;
   const admin = createAdminClient();
 

@@ -9,7 +9,8 @@
     "lint": "eslint",
     "seed": "cross-env NODE_OPTIONS=--use-system-ca NODE_EXTRA_CA_CERTS=./certs/norton-ca.pem tsx scripts/seed.ts",
     "make-admin": "cross-env NODE_OPTIONS=--use-system-ca tsx scripts/make-admin.ts",
-    "backfill-tickets": "cross-env NODE_OPTIONS=--use-system-ca tsx scripts/backfill-tickets.ts"
+    "backfill-tickets": "cross-env NODE_OPTIONS=--use-system-ca tsx scripts/backfill-tickets.ts",
+    "reset-demo": "cross-env NODE_OPTIONS=--use-system-ca tsx scripts/reset-demo.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.112.2",

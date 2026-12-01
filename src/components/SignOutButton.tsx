@@ -21,6 +21,8 @@ export function SignOutButton({
   async function signOut() {
     setBusy(true);
     try {
+      // Clears the organizer cookie if one is set; harmless otherwise.
+      await fetch('/api/admin/logout', { method: 'POST' });
       await createClient().auth.signOut();
     } catch (err) {
       // Even if the network call fails, clear local state and leave the app.

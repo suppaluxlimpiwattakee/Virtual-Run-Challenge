@@ -1,7 +1,15 @@
 ﻿import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PUBLIC_PATHS = ['/login', '/auth/callback', '/privacy'];
+const PUBLIC_PATHS = [
+  '/login',
+  '/auth/callback',
+  '/privacy',
+  // The organizer login endpoint must be reachable before any session exists.
+  // It authenticates itself and is rate limited.
+  '/api/admin/login',
+  '/api/admin/logout',
+];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -52,7 +60,12 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isPublic = PUBLIC_PATHS.some((p) => pathname.startsWith(p));
 
-  if (!user && !isPublic && pathname !== '/') {
+  // The organizer login is a signed cookie rather than a Supabase session.
+  // Presence is enough to route here: the signature and expiry are verified
+  // server-side in the admin layout and in every /api/admin route.
+  const hasOrganizerCookie = Boolean(request.cookies.get('vrc_organizer')?.value);
+
+  if (!user && !hasOrganizerCookie && !isPublic && pathname !== '/') {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     return NextResponse.redirect(url);

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getUserAndProfile } from '@/lib/auth';
 import { SignOutButton } from '@/components/SignOutButton';
+import { hasAdminSession } from '@/lib/admin-session';
 
 // Admin pages read live data per request — never pre-render at build time.
 export const dynamic = 'force-dynamic';
@@ -9,9 +10,12 @@ export const dynamic = 'force-dynamic';
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // Server-side check against the DB — the is_admin flag can only be set
   // directly in Supabase, never through the app.
+  const organizerSession = await hasAdminSession();
   const { user, profile } = await getUserAndProfile();
-  if (!user) redirect('/login');
-  if (!profile?.is_admin) redirect('/dashboard');
+  if (!organizerSession) {
+    if (!user) redirect('/login');
+    if (!profile?.is_admin) redirect('/dashboard');
+  }
 
   const tabs = [
     { href: '/admin', label: 'Overview' },
@@ -30,9 +34,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           🛠️ Admin <span className="text-foreground/40">· Virtual Run Challenge</span>
         </h1>
         <div className="flex items-center gap-4">
-          <Link href="/dashboard" className="text-sm font-semibold text-accent underline">
-            ← Back to app
-          </Link>
+          {profile ? (
+            <Link href="/dashboard" className="text-sm font-semibold text-accent underline">
+              ← Back to app
+            </Link>
+          ) : (
+            <span className="rounded-full bg-gold/20 px-3 py-1 text-xs font-bold">
+              organizer login
+            </span>
+          )}
           <SignOutButton
             label="Sign out"
             className="text-sm font-semibold text-foreground/50 underline hover:text-foreground disabled:opacity-50"

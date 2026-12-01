@@ -1,11 +1,39 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
 export default function LoginPage() {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Organizer (shared credentials) login
+  const [showOrganizer, setShowOrganizer] = useState(false);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [orgBusy, setOrgBusy] = useState(false);
+  const [orgError, setOrgError] = useState<string | null>(null);
+
+  async function organizerSignIn(e: React.FormEvent) {
+    e.preventDefault();
+    setOrgError(null);
+    setOrgBusy(true);
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setOrgBusy(false);
+    if (!res.ok) {
+      setOrgError(data.error ?? 'Sign-in failed.');
+      return;
+    }
+    router.push('/admin');
+    router.refresh();
+  }
 
   async function signInWithGoogle() {
     setLoading(true);
@@ -78,6 +106,41 @@ export default function LoginPage() {
         Your health data is private. Leaderboards only ever show your nickname, points, distance,
         and streak.
       </p>
+
+      {/* Organizer access */}
+      <div className="mt-10 w-full max-w-xs">
+        {!showOrganizer ? (
+          <button onClick={() => setShowOrganizer(true)}
+            className="text-xs font-semibold text-foreground/40 underline underline-offset-2 hover:text-foreground/70">
+            Organizer sign-in
+          </button>
+        ) : (
+          <form onSubmit={organizerSignIn}
+            className="animate-pop-in rounded-2xl bg-white p-4 text-left shadow ring-1 ring-black/10">
+            <p className="text-sm font-bold">Organizer sign-in</p>
+            <p className="mt-0.5 text-xs text-foreground/50">
+              For the organizing team only.
+            </p>
+            <input value={username} onChange={(e) => setUsername(e.target.value)}
+              placeholder="Username" autoComplete="username" autoCapitalize="none"
+              className="mt-3 w-full rounded-xl border border-black/10 px-3 py-2 text-sm" />
+            <input value={password} onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password" type="password" autoComplete="current-password"
+              className="mt-2 w-full rounded-xl border border-black/10 px-3 py-2 text-sm" />
+            {orgError && <p className="mt-2 text-xs font-semibold text-red-600">{orgError}</p>}
+            <div className="mt-3 flex gap-2">
+              <button type="submit" disabled={orgBusy || !username || !password}
+                className="flex-1 rounded-full bg-foreground py-2 text-sm font-bold text-white disabled:opacity-40">
+                {orgBusy ? 'Signing in…' : 'Sign in'}
+              </button>
+              <button type="button" onClick={() => { setShowOrganizer(false); setOrgError(null); }}
+                className="rounded-full px-4 py-2 text-sm font-semibold text-foreground/50">
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
     </main>
   );
 }

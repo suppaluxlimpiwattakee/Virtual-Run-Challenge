@@ -1,12 +1,10 @@
-import { redirect } from 'next/navigation';
-import { getUserAndProfile } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { assertAdminPage } from '@/lib/admin';
 import { LogsPerDayChart } from '@/components/AdminCharts';
 import { addDays } from '@/lib/dates';
 
 export default async function AdminOverview() {
-  const { profile } = await getUserAndProfile();
-  if (!profile?.is_admin) redirect('/dashboard');
+  await assertAdminPage();
   const admin = createAdminClient();
 
   const since = addDays(new Date().toISOString().slice(0, 10), -13);
