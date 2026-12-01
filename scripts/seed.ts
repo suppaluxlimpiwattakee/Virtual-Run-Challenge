@@ -21,11 +21,30 @@ if (!url || !key) {
 const admin = createClient(url, key, { auth: { persistSession: false } });
 
 const DEMO = [
-  { nickname: 'SpeedyMina', full_name: 'Mina Demo', sex: 'female' },
-  { nickname: 'DocRunner', full_name: 'Somchai Demo', sex: 'male' },
-  { nickname: 'HeartHero', full_name: 'Ploy Demo', sex: 'female' },
-  { nickname: 'StrollKing', full_name: 'Anan Demo', sex: 'male' },
-  { nickname: 'PedalPim', full_name: 'Pim Demo', sex: 'female' },
+  { nickname: 'SpeedyMina', full_name: 'Mina Demo', sex: 'female',
+    position: 'Nurse', education: "Bachelor's degree", race: 'Asian',
+    ethnicity: 'Not Hispanic or Latino', location: 'Irvine, CA', research: true },
+  { nickname: 'DocRunner', full_name: 'Somchai Demo', sex: 'male',
+    position: 'Physician', education: 'Doctorate or professional degree (MD, PhD, etc.)',
+    race: 'Asian', ethnicity: 'Not Hispanic or Latino', location: 'Los Angeles, CA', research: true },
+  { nickname: 'HeartHero', full_name: 'Ploy Demo', sex: 'female',
+    position: 'Physician', education: 'Doctorate or professional degree (MD, PhD, etc.)',
+    race: 'White', ethnicity: 'Hispanic or Latino', location: 'San Diego, CA', research: false },
+  { nickname: 'StrollKing', full_name: 'Anan Demo', sex: 'male',
+    position: 'Student', education: "Bachelor's degree", race: 'Black or African American',
+    ethnicity: 'Not Hispanic or Latino', location: 'Irvine, CA', research: true },
+  { nickname: 'PedalPim', full_name: 'Pim Demo', sex: 'female',
+    position: 'Pharmacist', education: "Master's degree", race: 'Asian',
+    ethnicity: 'Not Hispanic or Latino', location: 'Orange, CA', research: true },
+  { nickname: 'SteadyNoi', full_name: 'Noi Demo', sex: 'female',
+    position: 'Nurse', education: "Associate's degree", race: 'More than one race',
+    ethnicity: 'Not Hispanic or Latino', location: 'Santa Ana, CA', research: false },
+  { nickname: 'WalkWithWin', full_name: 'Win Demo', sex: 'male',
+    position: 'Allied health professional', education: "Bachelor's degree", race: 'White',
+    ethnicity: 'Not Hispanic or Latino', location: 'Tustin, CA', research: true },
+  { nickname: 'CycleSurin', full_name: 'Surin Demo', sex: 'male',
+    position: 'Researcher', education: 'Doctorate or professional degree (MD, PhD, etc.)',
+    race: 'Asian', ethnicity: 'Not Hispanic or Latino', location: 'Irvine, CA', research: true },
 ] as const;
 
 const rand = (min: number, max: number) => Math.random() * (max - min) + min;
@@ -90,6 +109,12 @@ async function main() {
       weight_kg_baseline: Math.round(baseline * 10) / 10,
       occupation: 'Demo participant',
       institution: 'Demo Hospital',
+      position: demo.position,
+      education: demo.education,
+      race: demo.race,
+      ethnicity: demo.ethnicity,
+      location: demo.location,
+      research_consent: demo.research,
       consent_at: new Date().toISOString(),
       is_admin: false,
     });
