@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { getUserAndProfile } from '@/lib/auth';
+import { getUserAndProfile, getLatestConsent } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { AppSettings } from '@/lib/types';
 
@@ -47,7 +47,10 @@ function VideoCard({ title, url }: { title: string; url: string }) {
 export default async function Home() {
   const { user, profile } = await getUserAndProfile();
   if (user && profile) redirect('/dashboard');
-  if (user) redirect('/register');
+  if (user) {
+    const consent = await getLatestConsent(user.id);
+    redirect(consent?.challenge_consent ? '/register' : '/consent');
+  }
 
   // Public page — read display settings with the service client (RLS-safe:
   // only non-sensitive display fields are used here).

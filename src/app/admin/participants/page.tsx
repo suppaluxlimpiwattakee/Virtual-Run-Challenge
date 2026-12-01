@@ -14,7 +14,7 @@ export default async function ParticipantsPage({
 
   let query = admin
     .from('profiles')
-    .select('user_id, full_name, nickname, dob, sex, institution, contact, created_at, current_streak, logging_days')
+    .select('user_id, full_name, nickname, dob, sex, institution, contact, created_at, current_streak, logging_days, research_consent, consent_at, consent_version')
     .order('created_at', { ascending: false });
   if (q) query = query.or(`full_name.ilike.%${q}%,nickname.ilike.%${q}%,institution.ilike.%${q}%`);
   const { data: rows } = await query;
@@ -58,6 +58,7 @@ export default async function ParticipantsPage({
               <th className="px-4 py-3">DOB</th>
               <th className="px-4 py-3">Sex</th>
               <th className="px-4 py-3">Institution</th>
+              <th className="px-4 py-3">Consent</th>
               <th className="px-4 py-3">Contact</th>
               <th className="px-4 py-3">Streak</th>
               <th className="px-4 py-3">Days</th>
@@ -71,6 +72,16 @@ export default async function ParticipantsPage({
                 <td className="px-4 py-2.5">{r.dob}</td>
                 <td className="px-4 py-2.5 capitalize">{r.sex}</td>
                 <td className="px-4 py-2.5">{r.institution ?? '—'}</td>
+                <td className="px-4 py-2.5 whitespace-nowrap">
+                  <span title={`Agreed ${r.consent_at ? new Date(r.consent_at).toLocaleString() : 'unknown'}${r.consent_version ? ` (doc ${r.consent_version})` : ''}`}>
+                    ✓ joined
+                  </span>
+                  {r.research_consent ? (
+                    <span className="ml-1 rounded-full bg-accent/15 px-2 py-0.5 text-xs font-bold text-accent">
+                      research
+                    </span>
+                  ) : null}
+                </td>
                 <td className="px-4 py-2.5">{r.contact ?? '—'}</td>
                 <td className="px-4 py-2.5">🔥 {r.current_streak}</td>
                 <td className="px-4 py-2.5">{r.logging_days}</td>

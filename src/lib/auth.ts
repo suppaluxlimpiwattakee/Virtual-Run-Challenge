@@ -45,3 +45,22 @@ export async function getSettings(): Promise<AppSettings | null> {
     return null;
   }
 }
+
+/** Most recent consent decision for a user, or null if they have never consented. */
+export async function getLatestConsent(userId: string) {
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from('consents')
+      .select('consent_version, challenge_consent, research_consent, consented_at')
+      .eq('user_id', userId)
+      .order('consented_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    return data ?? null;
+  } catch (err) {
+    rethrowFrameworkErrors(err);
+    console.error('[consent] lookup failed:', err);
+    return null;
+  }
+}

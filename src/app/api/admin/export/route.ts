@@ -10,6 +10,7 @@ const EXPORTABLE = [
   'raffle_tickets',
   'badges',
   'raffle_draws',
+  'consents',
 ] as const;
 
 function toCsv(rows: Record<string, unknown>[]): string {

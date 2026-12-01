@@ -83,6 +83,22 @@ export async function POST(req: NextRequest) {
   if (existing)
     return NextResponse.json({ error: 'You are already registered.' }, { status: 409 });
 
+  // Consent is recorded at /consent before registration. Verify server-side so
+  // it cannot be bypassed by posting straight to this endpoint.
+  const { data: consentRow } = await admin
+    .from('consents')
+    .select('consent_version, research_consent, consented_at')
+    .eq('user_id', user.id)
+    .eq('challenge_consent', true)
+    .order('consented_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!consentRow)
+    return NextResponse.json(
+      { error: 'Please read and accept the participant information sheet first.' },
+      { status: 400 }
+    );
+
   // ---- Access code gate (symposium payment verification) ----
   const code = typeof access_code === 'string' ? access_code.trim().toUpperCase() : '';
   if (!/^[A-Z2-9]{4}-?[A-Z2-9]{4}$/.test(code))
@@ -125,9 +141,10 @@ export async function POST(req: NextRequest) {
     location: typeof location === 'string' ? location.trim() || null : null,
     institution: typeof institution === 'string' ? institution.trim() || null : null,
     contact: typeof contact === 'string' ? contact.trim() || null : null,
-    research_consent: research_consent === true,
+    research_consent: consentRow.research_consent,
+    consent_version: consentRow.consent_version,
     email_reminders: email_reminders === true,
-    consent_at: new Date().toISOString(),
+    consent_at: consentRow.consented_at,
     is_admin: false,
   });
 
