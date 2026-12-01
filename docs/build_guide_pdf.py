@@ -46,13 +46,13 @@ if "--credentials" in sys.argv:
 
 # An unused access code printed in the organizer copy, so the team can walk the
 # participant journey themselves before inviting anyone.
-TRIAL_CODE = None
-if "--trial-code" in sys.argv:
-    j = sys.argv.index("--trial-code")
+TRIAL_CODES = []
+if "--trial-codes" in sys.argv:
+    j = sys.argv.index("--trial-codes")
     try:
-        TRIAL_CODE = sys.argv[j + 1]
+        TRIAL_CODES = [c.strip() for c in sys.argv[j + 1].split(",") if c.strip()]
     except IndexError:
-        sys.exit("usage: --trial-code <CODE>")
+        sys.exit("usage: --trial-codes <CODE1,CODE2,...>")
 
 OUT = os.path.join(
     HERE,
@@ -217,14 +217,20 @@ def build():
     s.append(Paragraph("Part 1. For participants", S["h1"]))
 
     s.append(Paragraph("Joining", S["h2"]))
+    s.append(callout(
+        "<b>You will need an access code.</b> The challenge is included with symposium "
+        "registration, and the organizing team issues you a personal code once you have "
+        "registered and paid. Have it to hand before you start. Each code can be used once.",
+        ACCENT))
     s.append(steps([
         f'Open <b>{SITE}</b> on your phone or computer.',
-        "Tap <b>Join the challenge</b>, then <b>Sign in with Google</b>.",
+        "Tap <b>Join with Google</b> and choose your Google account.",
         "Read the participant information sheet and tick the box to agree. There is a second, "
         "optional box about future research. You can join and win prizes either way.",
-        "Enter your access code. It is in your symposium registration confirmation and works "
-        "once only.",
-        "Fill in your details and tap <b>Join the challenge</b>.",
+        "Enter your access code. <b>The organizing team gives you this code once you have "
+        "registered and paid for the symposium</b>, normally in your confirmation email. "
+        "It works once only. If you cannot find it, ask the organizers.",
+        "Fill in your details and tap <b>Join the challenge</b> to finish.",
     ]))
     s.append(callout(
         "<b>If sign-in will not work:</b> open the link in Safari or Chrome rather than inside "
@@ -330,7 +336,7 @@ def build():
 
     s.append(Paragraph("Signing in with the shared organizer login", S["h2"]))
     s.append(steps([
-        f"Go to <b>{SITE}</b> and click <b>Join the challenge</b>.",
+        f"Go to <b>{SITE}</b>.",
         "Below the Google button and the privacy note, click the small "
         "<b>Organizer sign-in</b> link.",
         "Enter the username and password you were given, then click <b>Sign in</b>.",
@@ -421,20 +427,31 @@ def build():
             ["Session", "Eight hours, then sign in again. Use <b>Sign out</b> when finished."],
         ], [1.15 * inch, 5.05 * inch], header=False))
         s.append(Spacer(1, 0.18 * inch))
-        if TRIAL_CODE:
-            s.append(Spacer(1, 0.2 * inch))
+        if TRIAL_CODES:
+            s.append(Spacer(1, 0.22 * inch))
             s.append(Paragraph("Try it as a participant first", S["h2"]))
             s.append(P(
                 "Before inviting anyone, walk the participant journey yourself. It takes about "
-                "a minute and shows you exactly what your team will see."))
+                "a minute and shows you exactly what your team will see. Here are "
+                f"{len(TRIAL_CODES)} unused access codes, one per person."))
+            code_rows = [[f"<b>{c}</b>" for c in TRIAL_CODES[i:i + 3]]
+                         for i in range(0, len(TRIAL_CODES), 3)]
+            for r in code_rows:
+                while len(r) < 3:
+                    r.append("")
+            s.append(table(code_rows, [2.07 * inch] * 3, header=False))
+            s.append(Spacer(1, 0.12 * inch))
             s.append(table([
-                ["Access code", f"<b>{TRIAL_CODE}</b>"],
                 ["How", "Open the website, click <b>Join with Google</b>, agree to the "
-                        "information sheet, then enter the code above on the registration form."],
-                ["Note", "The code works once. Use a Google account that has not already "
-                         "registered, or sign out first. Ask for more codes from "
-                         "<b>Admin, then Codes</b> at any time."],
-            ], [1.15 * inch, 5.05 * inch], header=False))
+                        "information sheet, then enter one of the codes above on the "
+                        "registration form."],
+                ["Each code works once", "A Google account can also only register once. For a "
+                 "second run through, use a different Google account."],
+                ["Need more?", "You can create as many codes as you like at any time in "
+                 "<b>Admin, then Codes</b>: choose how many, add a label such as the batch "
+                 "name, and click <b>Generate</b>. You can also download them as a CSV file "
+                 "for a mail merge into your confirmation emails."],
+            ], [1.45 * inch, 4.75 * inch], header=False))
             s.append(Spacer(1, 0.14 * inch))
 
         s.append(P(
