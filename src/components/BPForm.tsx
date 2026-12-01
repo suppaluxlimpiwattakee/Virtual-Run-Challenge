@@ -48,7 +48,7 @@ export function BPForm() {
   const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<{ points: number; scoring: boolean } | null>(null);
+  const [saved, setSaved] = useState<{ points: number; scoring: boolean; reason?: string | null } | null>(null);
   const [crisis, setCrisis] = useState(false);
   const [newBadges, setNewBadges] = useState<string[]>([]);
 
@@ -116,7 +116,7 @@ export function BPForm() {
     if (s >= BP_CRISIS.sbp || d >= BP_CRISIS.dbp) {
       setCrisis(true);
     } else {
-      setSaved({ points: data.points, scoring: data.scoring });
+      setSaved({ points: data.points, scoring: data.scoring, reason: data.reason });
       if (data.scoring) celebrate();
       setNewBadges(data.newBadges ?? []);
     }
@@ -154,8 +154,8 @@ export function BPForm() {
         <p className="mt-2 text-xl font-extrabold">Reading saved!</p>
         <p className="mt-1 text-sm text-foreground/60">
           {saved.scoring
-            ? `+${saved.points} points and a raffle ticket 🎟️`
-            : 'Already scored a BP log today — this one still counts toward your trend.'}
+            ? `+${saved.points} points`
+            : (saved.reason ?? 'This reading still counts toward your trend.')}
         </p>
         <button onClick={() => { setSaved(null); setSbp(''); setDbp(''); setPulse(''); setSource('manual'); setConfidence(null); }}
           className="mt-4 rounded-full bg-brand px-6 py-2.5 font-bold text-white">
@@ -223,7 +223,8 @@ export function BPForm() {
         {saving ? 'Saving…' : confirming ? 'Confirm & save' : 'Save reading'}
       </button>
       <p className="text-center text-xs text-foreground/50">
-        2 points for your first reading each day · every scoring log = 1 raffle ticket
+        2 points for your first reading each day, plus 1 more for a second reading at least 4
+        hours later. Extra readings always count toward your trend chart.
       </p>
     </div>
   );

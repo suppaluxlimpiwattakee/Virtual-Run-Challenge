@@ -3,7 +3,8 @@
 
 export const POINTS = {
   PER_EQUIVALENT_KM: 1,
-  PER_BP_LOG: 2, // max one scoring BP log per day
+  PER_BP_LOG: 2, // first scoring BP reading of the day
+  PER_BP_SECOND: 1, // a second reading later the same day, 3 points per day in total
   PER_WEIGH_IN: 5, // one scoring weigh-in per calendar week
   STREAK_BONUS: 20, // every 7 consecutive days with >= 1 log
 } as const;
@@ -97,6 +98,11 @@ export const BP_LIMITS = {
   dbp: { min: 30, max: 160 },
   pulse: { min: 25, max: 220 },
 } as const;
+
+// A second BP reading only scores if it is genuinely a separate measurement,
+// not two taps in a row. Measured from the server timestamp, so it works the
+// same in every timezone.
+export const BP_SECOND_MIN_GAP_HOURS = 4;
 
 // Home BP crisis threshold — shows a non-gamified safety warning
 export const BP_CRISIS = { sbp: 180, dbp: 120 } as const;

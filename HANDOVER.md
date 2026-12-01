@@ -105,8 +105,10 @@ table, access codes, settings, the lucky wheel raffle and final results.
 
 ## Scoring rules
 
-Points: 1 per equivalent km, 2 per blood pressure log (one scoring log per
-day), 5 per weekly weigh in, plus 20 every seventh consecutive day logged.
+Points: 1 per equivalent km, 2 for the first blood pressure reading of the day
+and 1 more for a second reading taken at least 4 hours later (3 per day at
+most), 5 per weekly weigh in, plus 20 every seventh consecutive day logged.
+Further readings are stored for the trend chart but score nothing.
 
 Equivalent km: running and walking count 1 to 1, cycling counts 0.4, and other
 activity counts roughly 1 km per 10 minutes.

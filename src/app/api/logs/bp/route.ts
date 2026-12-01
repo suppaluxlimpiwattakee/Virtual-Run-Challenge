@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { BP_LIMITS, POINTS } from '@/lib/constants';
+import { BP_LIMITS, BP_SECOND_MIN_GAP_HOURS, POINTS } from '@/lib/constants';
 import { isValidDateString } from '@/lib/dates';
 import {
   addPoints,
@@ -48,15 +48,40 @@ export async function POST(req: NextRequest) {
   const dateError = validateChallengeDate(localDate, settings);
   if (dateError) return NextResponse.json({ error: dateError }, { status: 400 });
 
-  // One scoring BP log per local day
-  const { data: existingScoring } = await admin
+  // Up to two scoring BP readings per local day: the first is worth
+  // POINTS.PER_BP_LOG, a later one POINTS.PER_BP_SECOND, so a morning and an
+  // afternoon measurement total 3 points. The second must be at least
+  // BP_SECOND_MIN_GAP_HOURS after the first, so two taps in a row score once.
+  const measuredAt = new Date();
+  const { data: scoringToday } = await admin
     .from('bp_logs')
-    .select('id')
+    .select('measured_at')
     .eq('user_id', user.id)
     .eq('local_date', localDate)
     .eq('is_scoring', true)
-    .maybeSingle();
-  const isScoring = !existingScoring;
+    .order('measured_at', { ascending: true });
+
+  const priorScoring = scoringToday ?? [];
+  let isScoring = false;
+  let basePoints = 0;
+  let notScoringReason: string | null = null;
+
+  if (priorScoring.length === 0) {
+    isScoring = true;
+    basePoints = POINTS.PER_BP_LOG;
+  } else if (priorScoring.length === 1) {
+    const gapHours =
+      (measuredAt.getTime() - new Date(priorScoring[0].measured_at).getTime()) / 3_600_000;
+    if (gapHours >= BP_SECOND_MIN_GAP_HOURS) {
+      isScoring = true;
+      basePoints = POINTS.PER_BP_SECOND;
+    } else {
+      const wait = Math.ceil(BP_SECOND_MIN_GAP_HOURS - gapHours);
+      notScoringReason = `Your next reading scores in about ${wait} hour${wait === 1 ? '' : 's'}.`;
+    }
+  } else {
+    notScoringReason = 'You have already earned the maximum 3 points from readings today.';
+  }
 
   const { data: log, error } = await admin
     .from('bp_logs')
@@ -66,7 +91,7 @@ export async function POST(req: NextRequest) {
       dbp,
       pulse,
       arm,
-      measured_at: new Date().toISOString(),
+      measured_at: measuredAt.toISOString(),
       local_date: localDate,
       source,
       is_scoring: isScoring,
@@ -80,7 +105,7 @@ export async function POST(req: NextRequest) {
   const newBadges: string[] = [];
   if (isScoring) {
     const { factor } = await multiplierFor(admin, settings, localDate);
-    pointsEarned = POINTS.PER_BP_LOG * factor;
+    pointsEarned = basePoints * factor;
     await addPoints(admin, user.id, pointsEarned, 'bp_log', 'bp_logs', log.id, localDate);
     newBadges.push(...(await checkFirstLogBadge(admin, user.id)));
     newBadges.push(...(await updateStreak(admin, user.id, localDate)));
@@ -93,6 +118,7 @@ export async function POST(req: NextRequest) {
     ok: true,
     points: pointsEarned,
     scoring: isScoring,
+    reason: notScoringReason,
     newBadges,
     newTickets,
   });
