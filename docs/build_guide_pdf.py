@@ -44,6 +44,16 @@ if "--credentials" in sys.argv:
     except IndexError:
         sys.exit("usage: build_guide_pdf.py --credentials <username> <password>")
 
+# An unused access code printed in the organizer copy, so the team can walk the
+# participant journey themselves before inviting anyone.
+TRIAL_CODE = None
+if "--trial-code" in sys.argv:
+    j = sys.argv.index("--trial-code")
+    try:
+        TRIAL_CODE = sys.argv[j + 1]
+    except IndexError:
+        sys.exit("usage: --trial-code <CODE>")
+
 OUT = os.path.join(
     HERE,
     "Virtual_Run_Challenge_Guide_ORGANIZER.pdf" if CREDS else "Virtual_Run_Challenge_Guide.pdf",
@@ -411,6 +421,22 @@ def build():
             ["Session", "Eight hours, then sign in again. Use <b>Sign out</b> when finished."],
         ], [1.15 * inch, 5.05 * inch], header=False))
         s.append(Spacer(1, 0.18 * inch))
+        if TRIAL_CODE:
+            s.append(Spacer(1, 0.2 * inch))
+            s.append(Paragraph("Try it as a participant first", S["h2"]))
+            s.append(P(
+                "Before inviting anyone, walk the participant journey yourself. It takes about "
+                "a minute and shows you exactly what your team will see."))
+            s.append(table([
+                ["Access code", f"<b>{TRIAL_CODE}</b>"],
+                ["How", "Open the website, click <b>Join with Google</b>, agree to the "
+                        "information sheet, then enter the code above on the registration form."],
+                ["Note", "The code works once. Use a Google account that has not already "
+                         "registered, or sign out first. Ask for more codes from "
+                         "<b>Admin, then Codes</b> at any time."],
+            ], [1.15 * inch, 5.05 * inch], header=False))
+            s.append(Spacer(1, 0.14 * inch))
+
         s.append(P(
             "This login is shared, so the record shows that <i>the organizer account</i> "
             "opened a participant's record but not <i>which person</i> did. For anyone who "

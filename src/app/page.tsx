@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { JoinButton } from '@/components/JoinButton';
 import { redirect } from 'next/navigation';
 import { getUserAndProfile, getLatestConsent } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -85,13 +86,10 @@ export default async function Home() {
             🚦 Challenge starts in {daysToStart} day{daysToStart === 1 ? '' : 's'}
           </p>
         )}
-        <Link
-          href="/login"
-          className="mt-8 rounded-full bg-brand px-10 py-4 text-lg font-bold text-white shadow-lg transition active:scale-95"
-        >
-          Join the challenge →
-        </Link>
-        <p className="mt-3 text-xs text-foreground/50">Sign in with your Google account</p>
+        <JoinButton />
+        <p className="mt-3 text-xs text-foreground/50">
+          One tap. Takes about a minute to register.
+        </p>
       </section>
 
       {/* Videos */}
@@ -148,7 +146,14 @@ export default async function Home() {
         </p>
       </section>
 
-      <footer className="mt-14 text-center text-xs text-foreground/40">
+      <div className="mt-12 text-center">
+        <Link href="/login"
+          className="text-xs font-semibold text-foreground/40 underline underline-offset-2 hover:text-foreground/70">
+          Organizer sign-in
+        </Link>
+      </div>
+
+      <footer className="mt-10 text-center text-xs text-foreground/40">
         Your health data is private. Leaderboards only ever show your nickname, points, distance,
         and streak.
       </footer>
