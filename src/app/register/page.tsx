@@ -213,7 +213,14 @@ export default function RegisterPage() {
             to run this challenge. Your health data and personal details are visible only to you
             and the organizing (admin) team. Public leaderboards show your <strong>nickname,
             points, distance, and streak only</strong> — never your blood pressure, weight, or any
-            personal details. You can ask the organizers to delete your data at any time.
+            personal details. Taking part is voluntary and you can ask the organizers to delete
+            your data at any time.
+          </p>
+          <p className="mt-2">
+            <a href="/privacy" target="_blank" rel="noopener noreferrer"
+              className="font-bold text-accent underline">
+              Read the full participant information sheet →
+            </a>
           </p>
           <label className="mt-3 flex items-start gap-2 text-sm text-foreground">
             <input type="checkbox" className="mt-1 h-4 w-4 accent-brand" checked={form.consent}
@@ -222,10 +229,12 @@ export default function RegisterPage() {
               challenge. *</span>
           </label>
           <p className="mt-4">
-            <strong>Research use (optional):</strong> your blood pressure readings and demographic
-            information may also be used, in de-identified form, for future research. Your name and
-            contact details will <strong>never</strong> be exposed or published — analyses use
-            anonymized data only. You may participate in the challenge without agreeing to this.
+            <strong>Research use (optional):</strong> the organizers may analyze the blood pressure,
+            activity and demographic information collected here to better understand health in our
+            community, and may publish what they learn. Any such analysis uses{' '}
+            <strong>de-identified</strong> data: your name, nickname, contact details and email are
+            removed, and results are reported for groups, never individuals. This is entirely
+            optional and you can join, earn points and win prizes without agreeing to it.
           </p>
           <label className="mt-2 flex items-start gap-2 text-sm text-foreground">
             <input type="checkbox" className="mt-1 h-4 w-4 accent-brand"
