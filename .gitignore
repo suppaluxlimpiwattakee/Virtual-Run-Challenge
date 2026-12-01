@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Organizer copy of the guide contains the shared password
+docs/*_ORGANIZER.pdf

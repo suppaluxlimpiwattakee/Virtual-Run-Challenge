@@ -2,12 +2,19 @@
 Builds the Virtual Run Challenge user guide PDF.
 
     python docs/build_guide_pdf.py
+        -> Virtual_Run_Challenge_Guide.pdf  (safe to share with anyone)
 
+    python docs/build_guide_pdf.py --credentials <username> <password>
+        -> Virtual_Run_Challenge_Guide_ORGANIZER.pdf  (contains the password)
+
+The credentials are passed on the command line and never stored in this file.
+The ORGANIZER copy is git-ignored on purpose: a password committed to a
+repository stays in its history forever and is visible to every collaborator.
 Edit this script and rerun it. Do not hand-edit the generated PDF.
-Organizer credentials are deliberately NOT written into the PDF.
 """
 
 import os
+import sys
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
@@ -27,7 +34,20 @@ from reportlab.platypus import (
 )
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "Virtual_Run_Challenge_Guide.pdf")
+
+# --credentials <username> <password> produces the organizer copy
+CREDS = None
+if "--credentials" in sys.argv:
+    i = sys.argv.index("--credentials")
+    try:
+        CREDS = (sys.argv[i + 1], sys.argv[i + 2])
+    except IndexError:
+        sys.exit("usage: build_guide_pdf.py --credentials <username> <password>")
+
+OUT = os.path.join(
+    HERE,
+    "Virtual_Run_Challenge_Guide_ORGANIZER.pdf" if CREDS else "Virtual_Run_Challenge_Guide.pdf",
+)
 
 BRAND = colors.HexColor("#E85D3D")
 ACCENT = colors.HexColor("#2A9D8F")
@@ -170,10 +190,17 @@ def build():
         "their blood pressure, exercise and weight. They earn points, badges and prize draw "
         "tickets, and the winners are announced live at the event.", ACCENT))
     s.append(Spacer(1, 0.3 * inch))
-    s.append(callout(
-        "<b>Before you share this guide.</b> The organizer username and password are "
-        "deliberately not printed here. Send them separately, and only to people who should "
-        "see participant health data."))
+    if CREDS:
+        s.append(callout(
+            "<b>Confidential copy.</b> This version contains the organizer password on the "
+            "last page. Share it only with people who should be able to see participant "
+            "health data, including names, contact details and blood pressure readings.",
+            BRAND))
+    else:
+        s.append(callout(
+            "<b>Before you share this guide.</b> The organizer username and password are "
+            "deliberately not printed here. Send them separately, and only to people who "
+            "should see participant health data."))
     s.append(PageBreak())
 
     # ---------------- Part 1: participants ----------------
@@ -365,6 +392,30 @@ def build():
         "Technical notes for whoever maintains the site, including how to set up a development "
         "machine and how to grant admin access, are in the <b>HANDOVER.md</b> file in the "
         "project repository."))
+
+    if CREDS:
+        username, password = CREDS
+        s.append(PageBreak())
+        s.append(Paragraph("Organizer credentials", S["h1"]))
+        s.append(callout(
+            "<b>Confidential.</b> Anyone holding these can see every participant's name, "
+            "phone number and blood pressure readings. Do not post them in a group chat or "
+            "print them where they can be seen. Change them after the symposium.", BRAND))
+        s.append(Spacer(1, 0.18 * inch))
+        s.append(table([
+            ["Website", SITE],
+            ["Where", "Sign-in page, the small <b>Organizer sign-in</b> link below the Google button"],
+            ["Username", f"<b>{username}</b>"],
+            ["Password", f"<b>{password}</b>"],
+            ["Session", "Eight hours, then sign in again. Use <b>Sign out</b> when finished."],
+        ], [1.15 * inch, 5.05 * inch], header=False))
+        s.append(Spacer(1, 0.18 * inch))
+        s.append(P(
+            "This login is shared, so the record shows that <i>the organizer account</i> "
+            "opened a participant's record but not <i>which person</i> did. For anyone who "
+            "will use the admin area regularly, ask for their own Google account to be granted "
+            "admin access instead. It gives identical access and keeps individual "
+            "accountability."))
 
     s.append(Spacer(1, 0.25 * inch))
     s.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor("#E5E0D8")))
