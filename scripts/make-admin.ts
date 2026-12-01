@@ -8,7 +8,8 @@
  * The person must sign in and finish registration FIRST, so their profile
  * exists. Admin status is deliberately not settable from inside the app.
  */
-import 'dotenv/config';
+import { config } from 'dotenv';
+config({ path: '.env.local', quiet: true });
 import { createClient } from '@supabase/supabase-js';
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
