@@ -67,6 +67,9 @@ function isoWeekKey(dateS: string): string {
 
 async function main() {
   console.log('Seeding demo data…');
+  // Raffle tickets come from weekly goals, not from individual logs, so this
+  // script creates none. Run `npm run backfill-tickets` afterwards to derive
+  // them from the logs it has just written.
 
   // Challenge window: started 30 days ago, ends in 30 days
   await admin
@@ -147,7 +150,6 @@ async function main() {
         user_id: userId, points: 2, reason: 'bp_log', ref_table: 'bp_logs',
         ref_id: bp?.id, ref_date: localDate,
       });
-      await admin.from('raffle_tickets').insert({ user_id: userId, source: 'bp_log', ref_id: bp?.id });
 
       // Exercise (some days)
       if (Math.random() < 0.7) {
@@ -164,7 +166,6 @@ async function main() {
           user_id: userId, points: Math.round(km), reason: 'exercise',
           ref_table: 'exercise_logs', ref_id: ex?.id, ref_date: localDate,
         });
-        await admin.from('raffle_tickets').insert({ user_id: userId, source: 'exercise', ref_id: ex?.id });
       }
 
       // Weekly weigh-in on Mondays
@@ -182,7 +183,6 @@ async function main() {
           user_id: userId, points: 5, reason: 'weigh_in', ref_table: 'weight_logs',
           ref_id: wt?.id, ref_date: localDate,
         });
-        await admin.from('raffle_tickets').insert({ user_id: userId, source: 'weigh_in', ref_id: wt?.id });
       }
 
       // Streak bonus

@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { getUserAndProfile, getSettings } from '@/lib/auth';
 import { RouteProgress } from '@/components/RouteProgress';
 import type { LeaderboardRow } from '@/lib/types';
@@ -11,6 +12,8 @@ function Board({
   me,
   value,
   unit,
+  tickets,
+  showTickets = true,
 }: {
   title: string;
   subtitle: string;
@@ -18,6 +21,9 @@ function Board({
   me: string;
   value: (r: LeaderboardRow) => number | string;
   unit: string;
+  tickets: Map<string, number>;
+  /** Hidden on the tickets board itself, where it would repeat the main value. */
+  showTickets?: boolean;
 }) {
   const medals = ['🥇', '🥈', '🥉'];
   return (
@@ -35,8 +41,22 @@ function Board({
               {r.nickname}
               {r.nickname === me && <span className="text-[10px] text-brand">you</span>}
             </span>
-            <span className="font-bold">
-              {value(r)} <span className="text-xs font-normal text-foreground/50">{unit}</span>
+            <span className="flex items-baseline gap-2.5">
+              {showTickets && (
+                <span
+                  title={`${tickets.get(r.nickname) ?? 0} raffle tickets`}
+                  className="text-xs font-semibold text-foreground/45"
+                >
+                  🎟️ {tickets.get(r.nickname) ?? 0}
+                </span>
+              )}
+              <span className="font-bold">
+                {value(r)}{' '}
+                <span className="text-xs font-normal text-foreground/50">
+                  {/* "1 tickets" reads badly: drop a trailing s when the value is exactly 1 */}
+                  {value(r) === 1 && unit.endsWith('s') ? unit.slice(0, -1) : unit}
+                </span>
+              </span>
             </span>
           </li>
         ))}
@@ -58,6 +78,25 @@ export default async function LeaderboardPage() {
     supabase.rpc('get_leaderboard'),
     supabase.rpc('get_collective_progress'),
   ]);
+
+  // Raffle ticket counts per nickname. Read with the service client because
+  // row level security hides other participants' ticket rows, and only the
+  // aggregate (nickname and a count) ever reaches the page.
+  const ticketsByNickname = new Map<string, number>();
+  try {
+    const admin = createAdminClient();
+    const [{ data: ticketRows }, { data: people }] = await Promise.all([
+      admin.from('raffle_tickets').select('user_id'),
+      admin.from('profiles').select('user_id, nickname'),
+    ]);
+    const nameById = new Map((people ?? []).map((p) => [p.user_id, p.nickname]));
+    for (const row of ticketRows ?? []) {
+      const nick = nameById.get(row.user_id);
+      if (nick) ticketsByNickname.set(nick, (ticketsByNickname.get(nick) ?? 0) + 1);
+    }
+  } catch (err) {
+    console.error('[leaderboard] ticket counts unavailable:', err);
+  }
 
   const lb = (lbRes.data ?? []) as LeaderboardRow[];
   const progress = progressRes.data?.[0] as { total_km: number; participants: number } | undefined;
@@ -86,6 +125,7 @@ export default async function LeaderboardPage() {
         subtitle="Everything combined — distance, BP logs, weigh-ins and streak bonuses"
         rows={byPoints}
         me={profile.nickname}
+        tickets={ticketsByNickname}
         value={(r) => r.total_points}
         unit="pts"
       />
@@ -94,6 +134,7 @@ export default async function LeaderboardPage() {
         subtitle="Total equivalent kilometers"
         rows={byKm}
         me={profile.nickname}
+        tickets={ticketsByNickname}
         value={(r) => r.total_km}
         unit="km"
       />
@@ -102,8 +143,22 @@ export default async function LeaderboardPage() {
         subtitle="Current streak — slow and steady wins too!"
         rows={byConsistency}
         me={profile.nickname}
+        tickets={ticketsByNickname}
         value={(r) => r.current_streak}
         unit="days"
+      />
+
+      <Board
+        title="🎟️ Raffle tickets"
+        subtitle="Your odds in the live draw — earned from weekly goals, not raw distance"
+        rows={[...lb].sort(
+          (a, b) => (ticketsByNickname.get(b.nickname) ?? 0) - (ticketsByNickname.get(a.nickname) ?? 0)
+        )}
+        me={profile.nickname}
+        tickets={ticketsByNickname}
+        showTickets={false}
+        value={(r) => ticketsByNickname.get(r.nickname) ?? 0}
+        unit="tickets"
       />
 
       <p className="pb-4 text-center text-xs text-foreground/40">
