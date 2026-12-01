@@ -10,15 +10,39 @@ export default function LoginPage() {
   async function signInWithGoogle() {
     setLoading(true);
     setError(null);
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-    if (error) {
-      setError('Sign-in failed. Please try again.');
+
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+      setError(
+        'This site is not finished being set up, so sign-in is unavailable. Please contact the organizers.'
+      );
+      setLoading(false);
+      return;
+    }
+
+    try {
+      // Google sign-in works by redirecting the browser to Supabase, so a dead
+      // auth service would dump the user on a browser error page with no way
+      // back. Check it answers first, and fail politely instead.
+      const probe = AbortSignal.timeout(6000);
+      await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/health`, { signal: probe });
+
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      if (error) throw error;
+      // On success the browser navigates away to Google, so nothing to do here.
+    } catch (err) {
+      // A network-level failure (auth service down or unreachable) rejects
+      // rather than returning an error, which would otherwise leave the button
+      // spinning with no explanation.
+      console.error('[auth] sign-in failed:', err);
+      setError(
+        'Could not reach the sign-in service. It may be temporarily down — please try again in a few minutes, or contact the organizers if this continues.'
+      );
       setLoading(false);
     }
   }
