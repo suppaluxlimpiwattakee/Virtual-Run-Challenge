@@ -11,7 +11,7 @@ winners are announced live at the Hypertension Symposium.
 | Web app | Vercel | https://virtual-run-challenge.vercel.app |
 | Source code | GitHub | suppaluxlimpiwattakee/Virtual-Run-Challenge |
 | Database, sign in, photo storage | Supabase | Free tier |
-| BP photo reading | Anthropic API | Server side only, key never reaches the browser |
+| BP photo reading | Anthropic API | Server side only. The photo is read and discarded, never stored |
 
 Vercel rebuilds and redeploys automatically whenever code is pushed to the
 `main` branch on GitHub.
@@ -58,12 +58,13 @@ followed by `migration-v2.sql` (demographics, access codes, scheduled point
 events, weekly ticket goals, email reminders). Those two files are kept for
 reference, but `setup-all.sql` is the one to run.
 
-Then create a Storage bucket named `bp-photos` with the public setting OFF.
 
 ## Privacy and security model
 
 - Row level security is enforced on every table. A participant can only read
   their own rows.
+- Photographs of blood pressure monitors are never stored. The image is sent
+  once for reading, and only the numbers the participant confirms are saved.
 - Leaderboards come from a database function that returns only nickname,
   points, distance and streak. Blood pressure, weight, demographics and names
   are never exposed to other participants.

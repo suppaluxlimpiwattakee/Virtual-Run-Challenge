@@ -42,7 +42,8 @@ export async function POST(req: NextRequest) {
     ? body.media_type
     : 'image/jpeg';
 
-  // ~7 MB base64 cap (≈5 MB binary) — the client compresses before upload
+  // ~7 MB base64 cap (≈5 MB binary). The client compresses before sending.
+  // The image is held in memory for this request only and is never persisted.
   if (body.image.length > 7_000_000)
     return NextResponse.json({ error: 'Image is too large. Try again.' }, { status: 413 });
 

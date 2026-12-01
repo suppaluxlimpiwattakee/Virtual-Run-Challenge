@@ -5,7 +5,7 @@
 // IMPORTANT: bump CONSENT_VERSION whenever the wording below changes in a way
 // that affects what someone is agreeing to. Stored on every consent record so
 // you can prove which document each participant accepted.
-export const CONSENT_VERSION = '2026-12-01';
+export const CONSENT_VERSION = '2026-12-01b';
 
 // ORGANIZERS: replace with a real email or phone before launch.
 export const ORGANIZER_CONTACT = 'the symposium organizing team';
@@ -51,9 +51,6 @@ export function ConsentDocument() {
           </li>
           <li>Exercise: activity type, distance, duration and the date</li>
           <li>Weight: your weight and the date</li>
-          <li>
-            If you use the photo feature, the photograph you take of your home monitor screen
-          </li>
         </ul>
       </Section>
 
@@ -81,10 +78,12 @@ export function ConsentDocument() {
         </p>
         <p>
           <strong>If you use the blood pressure photo feature</strong>, the photograph of your
-          monitor is sent to Anthropic, an artificial intelligence provider, which reads the numbers
-          on the screen and returns them to you for checking. The photograph contains only your
-          monitor display. You can avoid this entirely by typing your readings in by hand, which
-          works exactly the same way for points and prizes.
+          monitor is sent once to Anthropic, an artificial intelligence provider, which reads the
+          numbers on the screen and returns them to you for checking. Only the numbers you confirm
+          are saved. <strong>The photograph itself is never stored</strong>, not by us and not in
+          your account, and it is discarded as soon as the reading is returned. You can avoid using
+          this feature entirely by typing your readings in by hand, which works exactly the same way
+          for points and prizes.
         </p>
       </Section>
 

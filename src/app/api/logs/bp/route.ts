@@ -30,7 +30,6 @@ export async function POST(req: NextRequest) {
   const pulse = body.pulse != null && body.pulse !== '' ? Number(body.pulse) : null;
   const arm = body.arm === 'L' || body.arm === 'R' ? body.arm : null;
   const source = body.source === 'photo' ? 'photo' : 'manual';
-  const photoPath = typeof body.photo_path === 'string' ? body.photo_path : null;
   const localDate = body.local_date;
 
   if (!Number.isInteger(sbp) || sbp < BP_LIMITS.sbp.min || sbp > BP_LIMITS.sbp.max)
@@ -43,8 +42,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: `Pulse must be ${BP_LIMITS.pulse.min}–${BP_LIMITS.pulse.max}.` }, { status: 400 });
   if (!isValidDateString(localDate))
     return NextResponse.json({ error: 'Invalid date.' }, { status: 400 });
-  if (photoPath && !photoPath.startsWith(`${user.id}/`))
-    return NextResponse.json({ error: 'Invalid photo path.' }, { status: 400 });
 
   const admin = createAdminClient();
   const settings = await loadSettings(admin);
@@ -72,7 +69,6 @@ export async function POST(req: NextRequest) {
       measured_at: new Date().toISOString(),
       local_date: localDate,
       source,
-      photo_path: photoPath,
       is_scoring: isScoring,
     })
     .select('id')

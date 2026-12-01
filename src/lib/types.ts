@@ -36,7 +36,6 @@ export interface BpLog {
   measured_at: string;
   local_date: string;
   source: 'manual' | 'photo';
-  photo_path: string | null;
   is_scoring: boolean;
   created_at: string;
 }

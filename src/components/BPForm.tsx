@@ -2,7 +2,6 @@
 
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { createClient } from '@/lib/supabase/client';
 import { BP_CRISIS } from '@/lib/constants';
 import { todayLocal } from '@/lib/dates';
 import { celebrate } from '@/components/celebrate';
@@ -12,8 +11,12 @@ import type { ExtractedBp } from '@/lib/types';
 const input =
   'w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-center text-2xl font-bold shadow-sm focus:border-brand focus:outline-none';
 
-/** Downscale + JPEG-compress a photo before sending it for extraction. */
-async function compressImage(file: File): Promise<{ base64: string; blob: Blob }> {
+/**
+ * Downscale + JPEG-compress a photo in the browser, purely so it can be sent
+ * for reading. The image is never uploaded or saved anywhere: it lives only in
+ * this function's memory and is discarded once the numbers come back.
+ */
+async function compressImage(file: File): Promise<string> {
   const bitmap = await createImageBitmap(file);
   const maxSide = 1568;
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
@@ -29,7 +32,7 @@ async function compressImage(file: File): Promise<{ base64: string; blob: Blob }
     reader.onload = () => resolve((reader.result as string).split(',')[1]);
     reader.readAsDataURL(blob);
   });
-  return { base64, blob };
+  return base64;
 }
 
 export function BPForm() {
@@ -40,7 +43,6 @@ export function BPForm() {
   const [pulse, setPulse] = useState('');
   const [arm, setArm] = useState<'L' | 'R'>('L');
   const [source, setSource] = useState<'manual' | 'photo'>('manual');
-  const [photoBlob, setPhotoBlob] = useState<Blob | null>(null);
   const [extracting, setExtracting] = useState(false);
   const [confidence, setConfidence] = useState<'high' | 'low' | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -54,8 +56,7 @@ export function BPForm() {
     setError(null);
     setExtracting(true);
     try {
-      const { base64, blob } = await compressImage(file);
-      setPhotoBlob(blob);
+      const base64 = await compressImage(file);
       const res = await fetch('/api/extract-bp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -91,22 +92,6 @@ export function BPForm() {
     }
     setSaving(true);
 
-    // Upload the photo (if any) to the private bucket first
-    let photoPath: string | null = null;
-    if (photoBlob && source === 'photo') {
-      const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (user) {
-        const path = `${user.id}/${Date.now()}.jpg`;
-        const { error: upErr } = await supabase.storage
-          .from('bp-photos')
-          .upload(path, photoBlob, { contentType: 'image/jpeg' });
-        if (!upErr) photoPath = path;
-      }
-    }
-
     const res = await fetch('/api/logs/bp', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -116,7 +101,6 @@ export function BPForm() {
         pulse: pulse || null,
         arm,
         source,
-        photo_path: photoPath,
         local_date: todayLocal(),
       }),
     });
@@ -173,7 +157,7 @@ export function BPForm() {
             ? `+${saved.points} points and a raffle ticket 🎟️`
             : 'Already scored a BP log today — this one still counts toward your trend.'}
         </p>
-        <button onClick={() => { setSaved(null); setSbp(''); setDbp(''); setPulse(''); setPhotoBlob(null); setSource('manual'); setConfidence(null); }}
+        <button onClick={() => { setSaved(null); setSbp(''); setDbp(''); setPulse(''); setSource('manual'); setConfidence(null); }}
           className="mt-4 rounded-full bg-brand px-6 py-2.5 font-bold text-white">
           Log another
         </button>
@@ -190,6 +174,9 @@ export function BPForm() {
         className="w-full rounded-2xl border-2 border-dashed border-accent bg-accent/5 py-4 font-bold text-accent transition active:scale-95 disabled:opacity-60">
         {extracting ? '🔍 Reading your monitor…' : '📷 Snap a photo of your monitor'}
       </button>
+      <p className="-mt-2 text-center text-xs text-foreground/50">
+        The photo is only used to read the numbers. It is never saved or uploaded.
+      </p>
 
       {confirming && (
         <div className="animate-pop-in rounded-xl bg-gold/15 px-4 py-3 text-sm font-medium">
