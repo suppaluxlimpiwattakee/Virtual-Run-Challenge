@@ -9,6 +9,8 @@ const PUBLIC_PATHS = [
   // It authenticates itself and is rate limited.
   '/api/admin/login',
   '/api/admin/logout',
+  // Local-only form preview. The page itself 404s outside development.
+  '/dev/register-preview',
 ];
 
 export async function proxy(request: NextRequest) {
