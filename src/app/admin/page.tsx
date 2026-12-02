@@ -72,6 +72,19 @@ export default async function AdminOverview() {
       </section>
 
       <section className="rounded-2xl bg-white p-5 shadow-sm">
+        <h2 className="font-bold">Export everything (Excel)</h2>
+        <p className="mt-1 text-xs text-foreground/60">
+          One workbook: a ranked Summary sheet (one row per participant, with email for sending
+          certificates) plus every table on its own sheet. Contains names and health data, so
+          store it securely.
+        </p>
+        <a href="/api/admin/export/xlsx"
+          className="mt-3 inline-block rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow">
+          ⬇ Download all data (.xlsx)
+        </a>
+      </section>
+
+      <section className="rounded-2xl bg-white p-5 shadow-sm">
         <h2 className="font-bold">CSV exports</h2>
         <div className="mt-3 flex flex-wrap gap-2">
           {['profiles', 'bp_logs', 'exercise_logs', 'weight_logs', 'points_ledger', 'raffle_tickets'].map(

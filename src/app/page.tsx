@@ -26,6 +26,26 @@ function toEmbedUrl(url: string): string | null {
   }
 }
 
+function BenefitCard({
+  icon,
+  title,
+  children,
+}: {
+  icon: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex gap-3 rounded-2xl bg-white p-4 text-left shadow ring-1 ring-black/5">
+      <div className="text-3xl leading-none">{icon}</div>
+      <div>
+        <p className="font-bold">{title}</p>
+        <p className="mt-0.5 text-sm text-foreground/65">{children}</p>
+      </div>
+    </div>
+  );
+}
+
 function VideoCard({ title, url }: { title: string; url: string }) {
   const embed = toEmbedUrl(url);
   if (!embed) return null;
@@ -90,6 +110,40 @@ export default async function Home() {
         <p className="mt-3 text-xs text-foreground/50">
           One tap. Takes about a minute to register.
         </p>
+      </section>
+
+      {/* What participants get */}
+      <section className="mt-14">
+        <h2 className="text-center text-xl font-bold">Why join?</h2>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <BenefitCard icon="🎉" title="Fun">
+            Friendly competition with colleagues, badges, streaks, and a live raffle draw at the
+            symposium.
+          </BenefitCard>
+          <BenefitCard icon="❤️" title="Health">
+            Build the habit of moving more and checking your blood pressure, and watch your own
+            trends over two months.
+          </BenefitCard>
+          <BenefitCard icon="📜" title="Certificate of completion">
+            Finish the challenge and receive a certificate recognizing your effort.
+          </BenefitCard>
+          <BenefitCard icon="💝" title="For charity">
+            Proceeds from the Virtual Run Challenge go to{' '}
+            {settings?.charity_name ? (
+              settings.charity_url ? (
+                <a href={settings.charity_url} target="_blank" rel="noopener noreferrer"
+                  className="font-semibold text-brand underline underline-offset-2">
+                  {settings.charity_name}
+                </a>
+              ) : (
+                <span className="font-semibold">{settings.charity_name}</span>
+              )
+            ) : (
+              'a charity, to be announced'
+            )}
+            .
+          </BenefitCard>
+        </div>
       </section>
 
       {/* Videos */}

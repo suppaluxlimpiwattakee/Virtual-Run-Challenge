@@ -18,6 +18,8 @@ export async function PUT(req: NextRequest) {
     promo_video_url,
     howto_video_url,
     symposium_reg_url,
+    charity_name,
+    charity_url,
   } = body;
 
   const cleanUrl = (v: unknown): string | null => {
@@ -40,21 +42,38 @@ export async function PUT(req: NextRequest) {
   if (!Number.isFinite(km) || km < 1 || km > 1_000_000)
     return NextResponse.json({ error: 'Route total km must be 1–1,000,000.' }, { status: 400 });
 
+  const charityName =
+    typeof charity_name === 'string' && charity_name.trim() ? charity_name.trim().slice(0, 120) : null;
+
+  const base = {
+    challenge_start_date,
+    challenge_end_date,
+    route_name: route_name.trim(),
+    route_total_km: km,
+    double_points: double_points === true,
+    promo_video_url: cleanUrl(promo_video_url),
+    howto_video_url: cleanUrl(howto_video_url),
+    symposium_reg_url: cleanUrl(symposium_reg_url),
+    updated_at: new Date().toISOString(),
+  };
+  const charity = { charity_name: charityName, charity_url: cleanUrl(charity_url) };
+
   const { error } = await admin
     .from('app_settings')
-    .update({
-      challenge_start_date,
-      challenge_end_date,
-      route_name: route_name.trim(),
-      route_total_km: km,
-      double_points: double_points === true,
-      promo_video_url: cleanUrl(promo_video_url),
-      howto_video_url: cleanUrl(howto_video_url),
-      symposium_reg_url: cleanUrl(symposium_reg_url),
-      updated_at: new Date().toISOString(),
-    })
+    .update({ ...base, ...charity })
     .eq('id', 1);
 
-  if (error) return NextResponse.json({ error: 'Could not save settings.' }, { status: 500 });
+  if (error) {
+    // The charity columns arrive in migration v7. On a database that has not
+    // run it, save everything else rather than blocking the whole form.
+    const { error: retryError } = await admin.from('app_settings').update(base).eq('id', 1);
+    if (retryError)
+      return NextResponse.json({ error: 'Could not save settings.' }, { status: 500 });
+    return NextResponse.json({
+      ok: true,
+      warning:
+        'Saved, except the charity fields: run supabase/setup-all.sql in Supabase to enable them.',
+    });
+  }
   return NextResponse.json({ ok: true });
 }

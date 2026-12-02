@@ -80,6 +80,8 @@ export interface AppSettings {
   promo_video_url: string | null;
   howto_video_url: string | null;
   symposium_reg_url: string | null;
+  charity_name: string | null;
+  charity_url: string | null;
   updated_at: string;
 }
 

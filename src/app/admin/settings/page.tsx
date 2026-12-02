@@ -41,7 +41,7 @@ export default function AdminSettingsPage() {
     });
     const data = await res.json();
     setSaving(false);
-    setMsg(res.ok ? '✅ Saved!' : `❌ ${data.error ?? 'Failed to save'}`);
+    setMsg(res.ok ? (data.warning ? `⚠️ ${data.warning}` : '✅ Saved!') : `❌ ${data.error ?? 'Failed to save'}`);
   }
 
   async function addEvent() {
@@ -129,6 +129,18 @@ export default function AdminSettingsPage() {
             value={settings.symposium_reg_url ?? ''}
             onChange={(e) =>
               setSettings({ ...settings, symposium_reg_url: e.target.value || null })} />
+        </div>
+        <div>
+          <label className={label}>Charity name</label>
+          <input className={input} placeholder="Leave blank to show: a charity to be announced"
+            value={settings.charity_name ?? ''}
+            onChange={(e) => setSettings({ ...settings, charity_name: e.target.value || null })} />
+        </div>
+        <div>
+          <label className={label}>Charity website (optional)</label>
+          <input className={input} placeholder="https://…"
+            value={settings.charity_url ?? ''}
+            onChange={(e) => setSettings({ ...settings, charity_url: e.target.value || null })} />
         </div>
       </div>
 
