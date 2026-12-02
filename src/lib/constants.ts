@@ -143,3 +143,61 @@ export const STATE_OPTIONS = [
   'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming',
   'Outside the United States',
 ] as const;
+
+/**
+ * Second dropdown shown after a position is chosen. Keyed by the exact
+ * POSITION_OPTIONS value. A position with no entry here (for example "Other")
+ * simply shows no specialty field.
+ */
+export const SPECIALTY_OPTIONS: Record<string, readonly string[]> = {
+  Physician: [
+    'Nephrology',
+    'Cardiology',
+    'Pulmonology',
+    'Endocrinology',
+    'Internal medicine (general)',
+    'Family medicine',
+    'Emergency medicine',
+    'Critical care',
+    'Other',
+  ],
+  Nurse: [
+    'Nephrology or dialysis',
+    'Cardiology',
+    'Critical care',
+    'Medical or surgical',
+    'Emergency',
+    'Primary care',
+    'Other',
+  ],
+  Pharmacist: [
+    'Nephrology',
+    'Cardiology',
+    'Critical care',
+    'Ambulatory care',
+    'Community pharmacy',
+    'Other',
+  ],
+  Student: [
+    'Medical student',
+    'Nursing student',
+    'Pharmacy student',
+    'Public health student',
+    'Other',
+  ],
+  Researcher: [
+    'Nephrology',
+    'Cardiology',
+    'Epidemiology or public health',
+    'Basic science',
+    'Other',
+  ],
+  'Allied health professional': [
+    'Dietitian',
+    'Physical therapist',
+    'Respiratory therapist',
+    'Medical assistant',
+    'Technician',
+    'Other',
+  ],
+};

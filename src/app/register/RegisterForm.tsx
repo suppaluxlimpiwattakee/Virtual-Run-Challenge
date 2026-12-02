@@ -8,6 +8,7 @@ import {
   STATE_OPTIONS,
   ETHNICITY_OPTIONS,
   POSITION_OPTIONS,
+  SPECIALTY_OPTIONS,
   RACE_OPTIONS,
 } from '@/lib/constants';
 
@@ -30,6 +31,7 @@ export default function RegisterForm({
     height_cm: '',
     weight_kg_baseline: '',
     position: '',
+    specialty: '',
     education: '',
     race: '',
     ethnicity: '',
@@ -166,7 +168,11 @@ export default function RegisterForm({
           <div>
             <label className={label}>Position *</label>
             <select required className={input} value={form.position}
-              onChange={(e) => set('position', e.target.value)}>
+              onChange={(e) => {
+                // Clear any specialty from the previous position, since the
+                // available choices change with it.
+                setForm((f) => ({ ...f, position: e.target.value, specialty: '' }));
+              }}>
               <option value="">Select…</option>
               {POSITION_OPTIONS.map((o) => (
                 <option key={o} value={o}>{o}</option>
@@ -184,6 +190,21 @@ export default function RegisterForm({
             </select>
           </div>
         </div>
+        {SPECIALTY_OPTIONS[form.position] && (
+          <div className="animate-pop-in">
+            <label className={label}>
+              {form.position === 'Student' ? 'Field of study' : 'Specialty'} *
+            </label>
+            <select required className={input} value={form.specialty}
+              onChange={(e) => set('specialty', e.target.value)}>
+              <option value="">Select…</option>
+              {SPECIALTY_OPTIONS[form.position].map((o) => (
+                <option key={o} value={o}>{o}</option>
+              ))}
+            </select>
+          </div>
+        )}
+
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className={label}>Race *</label>

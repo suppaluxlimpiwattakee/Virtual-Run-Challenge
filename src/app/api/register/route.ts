@@ -7,6 +7,7 @@ import {
   HEIGHT_LIMITS,
   POSITION_OPTIONS,
   RACE_OPTIONS,
+  SPECIALTY_OPTIONS,
   STATE_OPTIONS,
   WEIGHT_LIMITS,
 } from '@/lib/constants';
@@ -33,6 +34,7 @@ export async function POST(req: NextRequest) {
     height_cm,
     weight_kg_baseline,
     position,
+    specialty,
     education,
     race,
     ethnicity,
@@ -86,6 +88,21 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Weight must be 25–300 kg.' }, { status: 400 });
   if (!POSITION_OPTIONS.includes(position))
     return NextResponse.json({ error: 'Please select your position.' }, { status: 400 });
+  // The specialty list depends on the position. Positions without a list
+  // (currently "Other") must not carry one.
+  const allowedSpecialties = SPECIALTY_OPTIONS[position];
+  if (allowedSpecialties) {
+    if (typeof specialty !== 'string' || !allowedSpecialties.includes(specialty))
+      return NextResponse.json(
+        { error: `Please select a specialty for ${position}.` },
+        { status: 400 }
+      );
+  } else if (specialty) {
+    return NextResponse.json(
+      { error: 'That position does not take a specialty.' },
+      { status: 400 }
+    );
+  }
   if (!EDUCATION_OPTIONS.includes(education))
     return NextResponse.json({ error: 'Please select your education level.' }, { status: 400 });
   if (!RACE_OPTIONS.includes(race))
@@ -158,6 +175,7 @@ export async function POST(req: NextRequest) {
     height_cm: h,
     weight_kg_baseline: w,
     position,
+    specialty,
     education,
     race,
     ethnicity,

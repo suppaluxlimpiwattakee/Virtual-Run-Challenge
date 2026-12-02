@@ -19,6 +19,7 @@ export interface Profile {
   state: string | null;
   education: string | null;
   position: string | null;
+  specialty: string | null;
   research_consent: boolean;
   email_reminders: boolean;
   last_reminder_at: string | null;

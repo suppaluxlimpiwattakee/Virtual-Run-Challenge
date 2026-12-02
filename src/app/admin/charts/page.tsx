@@ -13,7 +13,7 @@ export default async function AdminChartsPage() {
   const admin = createAdminClient();
 
   const [profilesRes, bpRes, exRes] = await Promise.all([
-    admin.from('profiles').select('dob, sex, position, race, ethnicity, education, research_consent'),
+    admin.from('profiles').select('dob, sex, position, specialty, race, ethnicity, education, research_consent'),
     admin.from('bp_logs').select('sbp, dbp, local_date, user_id'),
     admin.from('exercise_logs').select('equivalent_km, local_date, user_id'),
   ]);
@@ -131,6 +131,10 @@ export default async function AdminChartsPage() {
         <div className={card}>
           <h2 className="mb-3 font-bold">Position</h2>
           <BreakdownBars data={count((p) => p.position)} />
+        </div>
+        <div className={card}>
+          <h2 className="mb-3 font-bold">Specialty</h2>
+          <BreakdownBars data={count((p) => p.specialty)} color="#dd6b20" />
         </div>
         <div className={card}>
           <h2 className="mb-3 font-bold">Gender</h2>

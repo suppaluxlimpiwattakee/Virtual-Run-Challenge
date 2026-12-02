@@ -410,3 +410,12 @@ update public.profiles
 set city = coalesce(city, nullif(split_part(location, ',', 1), '')),
     state = coalesce(state, nullif(btrim(split_part(location, ',', 2)), ''))
 where location is not null and city is null;
+
+
+-- ============================================================
+-- Migration v6: subspecialty, chosen from a list that depends on the
+-- participant's position (Physician -> Nephrology, Nurse -> Dialysis, etc).
+-- Safe to run more than once.
+-- ============================================================
+
+alter table public.profiles add column if not exists specialty text;
