@@ -7,6 +7,7 @@ import {
   HEIGHT_LIMITS,
   POSITION_OPTIONS,
   RACE_OPTIONS,
+  STATE_OPTIONS,
   WEIGHT_LIMITS,
 } from '@/lib/constants';
 import { isValidDateString } from '@/lib/dates';
@@ -23,7 +24,9 @@ export async function POST(req: NextRequest) {
 
   const {
     access_code,
-    full_name,
+    first_name,
+    middle_name,
+    last_name,
     nickname,
     dob,
     sex,
@@ -33,7 +36,8 @@ export async function POST(req: NextRequest) {
     education,
     race,
     ethnicity,
-    location,
+    city,
+    state,
     institution,
     contact,
     consent,
@@ -44,8 +48,24 @@ export async function POST(req: NextRequest) {
   // ---- Server-side validation ----
   if (consent !== true)
     return NextResponse.json({ error: 'Consent is required to participate.' }, { status: 400 });
-  if (typeof full_name !== 'string' || full_name.trim().length < 2)
-    return NextResponse.json({ error: 'Please enter your full name.' }, { status: 400 });
+  if (typeof first_name !== 'string' || first_name.trim().length < 1)
+    return NextResponse.json({ error: 'Please enter your first name.' }, { status: 400 });
+  if (typeof last_name !== 'string' || last_name.trim().length < 1)
+    return NextResponse.json({ error: 'Please enter your last name.' }, { status: 400 });
+  if (middle_name != null && typeof middle_name !== 'string')
+    return NextResponse.json({ error: 'Invalid middle name.' }, { status: 400 });
+  if (state != null && state !== '' && !STATE_OPTIONS.includes(state))
+    return NextResponse.json({ error: 'Please choose a state from the list.' }, { status: 400 });
+
+  // full_name stays in sync so the admin table, exports and the raffle reveal
+  // keep working from a single display name.
+  const nameParts = [first_name, middle_name, last_name]
+    .map((n) => (typeof n === 'string' ? n.trim() : ''))
+    .filter(Boolean);
+  const fullName = nameParts.join(' ');
+  const cityClean = typeof city === 'string' ? city.trim() : '';
+  const stateClean = typeof state === 'string' ? state.trim() : '';
+  const locationCombined = [cityClean, stateClean].filter(Boolean).join(', ') || null;
   if (typeof nickname !== 'string' || !/^[\w\- ]{2,24}$/.test(nickname.trim()))
     return NextResponse.json(
       { error: 'Nickname must be 2–24 letters, numbers, spaces or dashes.' },
@@ -128,7 +148,10 @@ export async function POST(req: NextRequest) {
 
   const { error } = await admin.from('profiles').insert({
     user_id: user.id,
-    full_name: full_name.trim(),
+    full_name: fullName,
+    first_name: first_name.trim(),
+    middle_name: typeof middle_name === 'string' ? middle_name.trim() || null : null,
+    last_name: last_name.trim(),
     nickname: nickname.trim(),
     dob,
     sex,
@@ -138,7 +161,9 @@ export async function POST(req: NextRequest) {
     education,
     race,
     ethnicity,
-    location: typeof location === 'string' ? location.trim() || null : null,
+    city: cityClean || null,
+    state: stateClean || null,
+    location: locationCombined,
     institution: typeof institution === 'string' ? institution.trim() || null : null,
     contact: typeof contact === 'string' ? contact.trim() || null : null,
     research_consent: consentRow.research_consent,

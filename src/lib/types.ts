@@ -1,6 +1,9 @@
 export interface Profile {
   user_id: string;
-  full_name: string;
+  full_name: string; // kept in sync from the name parts
+  first_name: string | null;
+  middle_name: string | null;
+  last_name: string | null;
   nickname: string;
   dob: string;
   sex: 'male' | 'female' | 'other';
@@ -11,7 +14,9 @@ export interface Profile {
   contact: string | null;
   race: string | null;
   ethnicity: string | null;
-  location: string | null;
+  location: string | null; // kept in sync from city and state
+  city: string | null;
+  state: string | null;
   education: string | null;
   position: string | null;
   research_consent: boolean;

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { SignOutButton } from '@/components/SignOutButton';
 import {
   EDUCATION_OPTIONS,
+  STATE_OPTIONS,
   ETHNICITY_OPTIONS,
   POSITION_OPTIONS,
   RACE_OPTIONS,
@@ -20,7 +21,9 @@ export default function RegisterForm({
   const router = useRouter();
   const [form, setForm] = useState({
     access_code: '',
-    full_name: '',
+    first_name: '',
+    middle_name: '',
+    last_name: '',
     nickname: '',
     dob: '',
     sex: '',
@@ -30,7 +33,8 @@ export default function RegisterForm({
     education: '',
     race: '',
     ethnicity: '',
-    location: '',
+    city: '',
+    state: '',
     institution: '',
     contact: '',
     email_reminders: false,
@@ -93,10 +97,22 @@ export default function RegisterForm({
             your registration confirmation. Can&apos;t find it? Contact the organizers.
           </p>
         </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className={label}>First name *</label>
+            <input required className={input} value={form.first_name} autoComplete="given-name"
+              onChange={(e) => set('first_name', e.target.value)} placeholder="Jane" />
+          </div>
+          <div>
+            <label className={label}>Last name *</label>
+            <input required className={input} value={form.last_name} autoComplete="family-name"
+              onChange={(e) => set('last_name', e.target.value)} placeholder="Doe" />
+          </div>
+        </div>
         <div>
-          <label className={label}>Full name *</label>
-          <input required className={input} value={form.full_name}
-            onChange={(e) => set('full_name', e.target.value)} placeholder="Jane Doe" />
+          <label className={label}>Middle name</label>
+          <input className={input} value={form.middle_name} autoComplete="additional-name"
+            onChange={(e) => set('middle_name', e.target.value)} placeholder="Optional" />
         </div>
         <div>
           <label className={label}>Nickname (shown on leaderboards) *</label>
@@ -190,10 +206,22 @@ export default function RegisterForm({
             </select>
           </div>
         </div>
-        <div>
-          <label className={label}>City / location</label>
-          <input className={input} value={form.location} placeholder="Irvine, CA"
-            onChange={(e) => set('location', e.target.value)} />
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className={label}>City</label>
+            <input className={input} value={form.city} autoComplete="address-level2"
+              placeholder="Irvine" onChange={(e) => set('city', e.target.value)} />
+          </div>
+          <div>
+            <label className={label}>State</label>
+            <select className={input} value={form.state} autoComplete="address-level1"
+              onChange={(e) => set('state', e.target.value)}>
+              <option value="">Select…</option>
+              {STATE_OPTIONS.map((o) => (
+                <option key={o} value={o}>{o}</option>
+              ))}
+            </select>
+          </div>
         </div>
         <div>
           <label className={label}>Institution / workplace</label>

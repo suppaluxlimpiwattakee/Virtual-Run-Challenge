@@ -34,7 +34,7 @@ export async function GET() {
   const sections = [
     '=== MY PROFILE ===',
     rows(
-      ['nickname', 'full_name', 'dob', 'sex', 'height_cm', 'weight_kg_baseline', 'position', 'education', 'location', 'institution', 'created_at'],
+      ['nickname', 'first_name', 'middle_name', 'last_name', 'dob', 'sex', 'height_cm', 'weight_kg_baseline', 'position', 'education', 'city', 'state', 'institution', 'created_at'],
       p ? [p] : []
     ),
     '',

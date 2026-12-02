@@ -230,7 +230,7 @@ def build():
         "Enter your access code. <b>The organizing team gives you this code once you have "
         "registered and paid for the symposium</b>, normally in your confirmation email. "
         "It works once only. If you cannot find it, ask the organizers.",
-        "Fill in your details and tap <b>Join the challenge</b> to finish.",
+        "Fill in your details, including your name, date of birth, height, weight, and your city and state, then tap <b>Join the challenge</b> to finish.",
     ]))
     s.append(callout(
         "<b>If sign-in will not work:</b> open the link in Safari or Chrome rather than inside "
