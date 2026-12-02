@@ -1,9 +1,20 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getUserAndProfile, getSettings } from '@/lib/auth';
 import { RouteProgress } from '@/components/RouteProgress';
 import type { LeaderboardRow } from '@/lib/types';
+
+/** A division is a cohort participants are ranked inside of. */
+type Division = {
+  /** URL value, e.g. "role:Physician" or "spec:Nephrology". */
+  key: string;
+  label: string;
+  /** "role" divisions come from position, "spec" from specialty. */
+  kind: 'role' | 'spec';
+  count: number;
+};
 
 function Board({
   title,
@@ -61,35 +72,126 @@ function Board({
           </li>
         ))}
         {rows.length === 0 && (
-          <p className="py-4 text-center text-sm text-foreground/50">No entries yet — be the first!</p>
+          <p className="py-4 text-center text-sm text-foreground/50">
+            Nobody in this division has logged yet — be the first!
+          </p>
         )}
       </ol>
     </section>
   );
 }
 
-export default async function LeaderboardPage() {
+/** One row of division chips. Server rendered, so filtering is a plain link. */
+function DivisionChips({
+  divisions,
+  active,
+  mine,
+}: {
+  divisions: Division[];
+  active: string;
+  mine: Set<string>;
+}) {
+  const chip = (key: string, label: string, count: number | null, isMine: boolean) => (
+    <Link
+      key={key}
+      href={key === 'all' ? '/leaderboard' : `/leaderboard?div=${encodeURIComponent(key)}`}
+      scroll={false}
+      className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+        active === key
+          ? 'bg-brand text-white shadow-sm'
+          : 'bg-black/[0.04] text-foreground/70 hover:bg-black/[0.08]'
+      }`}
+    >
+      {label}
+      {isMine && <span className={active === key ? 'opacity-80' : 'text-brand'}> ★</span>}
+      {count != null && (
+        <span className={active === key ? 'opacity-70' : 'text-foreground/40'}> {count}</span>
+      )}
+    </Link>
+  );
+
+  const roles = divisions.filter((d) => d.kind === 'role');
+  const specs = divisions.filter((d) => d.kind === 'spec');
+
+  return (
+    <div className="space-y-2.5 rounded-2xl bg-white p-4 shadow-sm">
+      <div className="flex items-baseline justify-between">
+        <h2 className="text-sm font-bold">Division</h2>
+        <p className="text-[11px] text-foreground/45">★ your division</p>
+      </div>
+      <div className="flex flex-wrap gap-1.5">{chip('all', 'Everyone', null, false)}</div>
+      {roles.length > 0 && (
+        <div>
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-foreground/40">
+            By role
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {roles.map((d) => chip(d.key, d.label, d.count, mine.has(d.key)))}
+          </div>
+        </div>
+      )}
+      {specs.length > 0 && (
+        <div>
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-foreground/40">
+            By specialty
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {specs.map((d) => chip(d.key, d.label, d.count, mine.has(d.key)))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default async function LeaderboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ div?: string }>;
+}) {
   const { user, profile } = await getUserAndProfile();
   if (!user || !profile) redirect('/');
   const settings = await getSettings();
   const supabase = await createClient();
+  const { div } = await searchParams;
 
   const [lbRes, progressRes] = await Promise.all([
     supabase.rpc('get_leaderboard'),
     supabase.rpc('get_collective_progress'),
   ]);
 
-  // Raffle ticket counts per nickname. Read with the service client because
-  // row level security hides other participants' ticket rows, and only the
-  // aggregate (nickname and a count) ever reaches the page.
+  // Raffle ticket counts and division membership per nickname. Read with the
+  // service client because row level security hides other participants' rows,
+  // and only aggregates (a nickname, a count, a division label) reach the page.
   const ticketsByNickname = new Map<string, number>();
+  const roleByNickname = new Map<string, string>();
+  const specByNickname = new Map<string, string>();
   try {
     const admin = createAdminClient();
-    const [{ data: ticketRows }, { data: people }] = await Promise.all([
+    type Person = {
+      user_id: string;
+      nickname: string;
+      position?: string | null;
+      specialty?: string | null;
+    };
+    // The division columns arrived in migrations v4/v6. If a database has not
+    // run them yet the select would fail and take the ticket counts down with
+    // it, so fall back to the columns that have always existed.
+    const [{ data: ticketRows }, peopleRes] = await Promise.all([
       admin.from('raffle_tickets').select('user_id'),
-      admin.from('profiles').select('user_id, nickname'),
+      admin.from('profiles').select('user_id, nickname, position, specialty'),
     ]);
-    const nameById = new Map((people ?? []).map((p) => [p.user_id, p.nickname]));
+    let people = (peopleRes.data ?? []) as Person[];
+    if (peopleRes.error) {
+      console.warn('[leaderboard] division columns missing, falling back:', peopleRes.error.message);
+      const basic = await admin.from('profiles').select('user_id, nickname');
+      people = (basic.data ?? []) as Person[];
+    }
+    const nameById = new Map(people.map((p) => [p.user_id, p.nickname]));
+    for (const p of people) {
+      if (p.position) roleByNickname.set(p.nickname, p.position);
+      if (p.specialty) specByNickname.set(p.nickname, p.specialty);
+    }
     for (const row of ticketRows ?? []) {
       const nick = nameById.get(row.user_id);
       if (nick) ticketsByNickname.set(nick, (ticketsByNickname.get(nick) ?? 0) + 1);
@@ -101,10 +203,41 @@ export default async function LeaderboardPage() {
   const lb = (lbRes.data ?? []) as LeaderboardRow[];
   const progress = progressRes.data?.[0] as { total_km: number; participants: number } | undefined;
 
-  const byPoints = [...lb].sort((a, b) => b.total_points - a.total_points);
-  const byKm = [...lb].sort((a, b) => b.total_km - a.total_km);
-  const byConsistency = [...lb].sort(
+  // ---- Divisions, built from who is actually on the board ----
+  const tally = (m: Map<string, string>, kind: 'role' | 'spec') => {
+    const counts = new Map<string, number>();
+    for (const r of lb) {
+      const label = m.get(r.nickname);
+      if (label) counts.set(label, (counts.get(label) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .map(([label, count]): Division => ({ key: `${kind}:${label}`, label, kind, count }))
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+  };
+  const divisions = [...tally(roleByNickname, 'role'), ...tally(specByNickname, 'spec')];
+
+  const mine = new Set<string>();
+  if (profile.position) mine.add(`role:${profile.position}`);
+  if (profile.specialty) mine.add(`spec:${profile.specialty}`);
+
+  // An unknown or emptied division falls back to Everyone rather than 404ing.
+  const active = div && divisions.some((d) => d.key === div) ? div : 'all';
+  const activeDivision = divisions.find((d) => d.key === active);
+  const inDivision = activeDivision
+    ? lb.filter((r) => {
+        const map = activeDivision.kind === 'role' ? roleByNickname : specByNickname;
+        return map.get(r.nickname) === activeDivision.label;
+      })
+    : lb;
+  const scope = activeDivision ? ` in ${activeDivision.label}` : '';
+
+  const byPoints = [...inDivision].sort((a, b) => b.total_points - a.total_points);
+  const byKm = [...inDivision].sort((a, b) => b.total_km - a.total_km);
+  const byConsistency = [...inDivision].sort(
     (a, b) => b.current_streak - a.current_streak || b.logging_days - a.logging_days
+  );
+  const byTickets = [...inDivision].sort(
+    (a, b) => (ticketsByNickname.get(b.nickname) ?? 0) - (ticketsByNickname.get(a.nickname) ?? 0)
   );
 
   return (
@@ -120,9 +253,18 @@ export default async function LeaderboardPage() {
         />
       )}
 
+      {divisions.length > 0 && <DivisionChips divisions={divisions} active={active} mine={mine} />}
+
+      {activeDivision && (
+        <p className="rounded-xl bg-brand/10 px-4 py-2.5 text-sm font-semibold text-brand">
+          Ranking within {activeDivision.label} ({activeDivision.count}{' '}
+          {activeDivision.count === 1 ? 'participant' : 'participants'})
+        </p>
+      )}
+
       <Board
         title="⭐ Overall points"
-        subtitle="Everything combined — distance, BP logs, weigh-ins and streak bonuses"
+        subtitle={`Everything combined${scope} — distance, BP logs, weigh-ins and streak bonuses`}
         rows={byPoints}
         me={profile.nickname}
         tickets={ticketsByNickname}
@@ -131,7 +273,7 @@ export default async function LeaderboardPage() {
       />
       <Board
         title="🏃 Distance"
-        subtitle="Total equivalent kilometers"
+        subtitle={`Total equivalent kilometers${scope}`}
         rows={byKm}
         me={profile.nickname}
         tickets={ticketsByNickname}
@@ -151,9 +293,7 @@ export default async function LeaderboardPage() {
       <Board
         title="🎟️ Raffle tickets"
         subtitle="Your odds in the live draw — earned from weekly goals, not raw distance"
-        rows={[...lb].sort(
-          (a, b) => (ticketsByNickname.get(b.nickname) ?? 0) - (ticketsByNickname.get(a.nickname) ?? 0)
-        )}
+        rows={byTickets}
         me={profile.nickname}
         tickets={ticketsByNickname}
         showTickets={false}
@@ -162,7 +302,8 @@ export default async function LeaderboardPage() {
       />
 
       <p className="pb-4 text-center text-xs text-foreground/40">
-        Leaderboards show nicknames only. Health data is never shared.
+        Leaderboards show nicknames only. Health data is never shared. Prizes are drawn from the
+        overall standings, so a division view is for comparison, not a separate prize.
       </p>
     </main>
   );
